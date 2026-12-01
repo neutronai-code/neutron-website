@@ -26,8 +26,12 @@ export default defineConfig({
         // Only trusted, repository-authored documents are compiled. No Markdown
         // parser, network fetch, or content service is needed in the browser.
         if (!id.includes("/src/docs/") || !id.endsWith(".md")) return null;
+        const html = marked.parse(source)
+          .replaceAll("<pre>", '<pre tabindex="0" role="region" aria-label="Code example">')
+          .replaceAll("<table>", '<div class="table-scroll" tabindex="0" role="region" aria-label="Reference table"><table>')
+          .replaceAll("</table>", "</table></div>");
         return {
-          code: `export default ${JSON.stringify(marked.parse(source))}`,
+          code: `export default ${JSON.stringify(html)}`,
           map: null,
         };
       },

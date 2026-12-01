@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile, access, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { routes, pageTitle } from "../src/content.js";
+import { copyViolations, htmlCopy } from "./copy-audit.mjs";
 const html = new Map();
 for (const path of routes) {
   const source = await readFile(
@@ -22,6 +23,11 @@ for (const path of routes) {
   assert.equal([...source.matchAll(/<main\b/g)].length, 1, `Main landmark on ${path}`);
   const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length, `Duplicate IDs on ${path}`);
+  for (const [, references] of source.matchAll(/\b(?:aria-labelledby|aria-describedby|aria-controls)="([^"]+)"/g)) {
+    for (const id of references.split(/\s+/)) assert.ok(ids.includes(id), `Missing accessible reference ${id} on ${path}`);
+  }
+  assert.match(source, /<main\b[^>]*id="main"[^>]*tabindex="-1"/i, `Focusable skip target on ${path}`);
+  assert.deepEqual(copyViolations(htmlCopy(source)), [], `Sentence punctuation on ${path}`);
   assert.match(source, /<meta\s+name="description"\s+content="[^"]{40,}"/, `Missing description on ${path}`);
   assert.ok(!source.includes("context/assets") && !source.includes("CONTEXT.md"), `Raw context referenced on ${path}`);
   for (const [, attrs] of source.matchAll(/<img\b([^>]*)>/g)) {
@@ -64,8 +70,20 @@ async function inspectOutput(dir) {
   }
 }
 await inspectOutput("dist");
+assert.match(html.get("/"), /class="project-register"/);
+assert.match(html.get("/"), /Filter project index by area/);
+assert.match(html.get("/"), /particle-field\.webp/);
+assert.match(html.get("/models"), /class="model-catalog"/);
+assert.match(html.get("/models/quark"), /class="architecture-figure"/);
+assert.match(html.get("/models/hadron"), /class="architecture-figure"/);
+assert.match(html.get("/research"), /class="dataset-ledger"/);
+assert.match(html.get("/docs"), /class="docs-layout"/);
+for (const [, attrs] of html.get("/docs").matchAll(/<pre\b([^>]*)>/g)) {
+  assert.match(attrs, /tabindex="0"/i, "Documentation code must be keyboard-scrollable");
+  assert.match(attrs, /aria-label="[^"]+"/, "Documentation code needs a region label");
+}
 assert.match(html.get("/models/quark"), /Do-nothing baseline/);
-assert.match(html.get("/models/quark"), /5\.9× speedup/);
+assert.match(html.get("/models/quark"), /not a measured 5\.9× speedup/);
 assert.match(html.get("/models/hadron"), /p = 1\.000/);
 assert.match(html.get("/models/hadron"), /rejected pilot/);
 assert.match(html.get("/ide"), /aria-pressed="true"/);
@@ -74,4 +92,5 @@ assert.match(html.get("/ide"), /not the evaluated Mellum2\.1 SFT2/);
 assert.match(html.get("/research"), /single-tenant/);
 const notFound = await readFile("dist/404.html", "utf8");
 assert.match(notFound, /Page not found/);
+assert.deepEqual(copyViolations(htmlCopy(notFound)), [], "Sentence punctuation on 404");
 console.log(`Verified ${routes.length} pre-rendered pages, ${count} local references, accessibility structure and public-bundle boundaries.`);

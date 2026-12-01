@@ -3,7 +3,7 @@ const articles = import.meta.glob("./docs/*.md", {
   eager: true,
   import: "default",
 });
-import { projects, site, hf, modelIds } from "./content";
+import { projects, hf, modelIds } from "./content";
 import { Header, Footer, Arrow, Label } from "./components/Shell";
 import Field from "./components/Field";
 import ModelPage from "./components/ModelPage";
@@ -117,5 +117,5 @@ export default function App({ path }) {
   ) : path === "/models" ? <Models /> : path === "/docs" ? <Docs /> : path === "/about" ? <About /> : (
     <section className="wrap inner not-found"><Label>404</Label><h1>Page not found</h1><p>The address may have changed. Browse the project directory or return to the homepage.</p><TextLink href="/">Return to the lab</TextLink></section>
   );
-  return <div id="top"><a className="skip" href="#main">Skip to content</a><Header path={path} /><main id="main">{page}</main><Footer /></div>;
+  return <div id="top"><a className="skip" href="#main">Skip to content</a><Header path={path} /><main id="main" tabIndex="-1">{page}</main><Footer /></div>;
 }

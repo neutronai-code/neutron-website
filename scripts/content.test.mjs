@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { projects, routes, modelIds, hf, pageTitle, pageDescription } from "../src/content.js";
 import { fim, fimMetrics, nes, nesMetrics, hadronHeldout, hadronIntegration, hadronMetrics } from "../src/benchmarks.js";
+import { copyViolations, htmlCopy, markdownCopy } from "./copy-audit.mjs";
 
 test("stable project routes and useful page metadata", () => {
   assert.equal(new Set(routes).size, routes.length);
@@ -63,5 +64,74 @@ test("curated screenshots are responsive, well-formed and smaller at preview siz
     assert.equal(bytes.readUInt32BE(16),960);
     const full = await stat(`public/foundry/${name.replace("-960.png","-1800.png")}`);
     assert.ok(bytes.length < full.size, `${name} should save transfer size`);
+  }
+});
+
+
+test("copy audit checks text, metadata and accessible labels without changing code", () => {
+  for (const dash of ["\u2013", "\u2014", " - ", " -- "]) {
+    assert.equal(copyViolations(`Before${dash}after`).length, 1);
+  }
+  const source = '<meta name="description" content="Open weights &mdash; research"><img alt="Editor &#x2013; chat"><p>A result - with a caveat.</p><pre><code>git diff --stat\n- old line</code></pre>';
+  assert.equal(copyViolations(htmlCopy(source)).length, 3);
+  assert.deepEqual(copyViolations(htmlCopy('<p>Quark-12B-A2.5B-v0.8-nes</p><code>llama-server --host 127.0.0.1</code>')), []);
+  assert.equal(markdownCopy('A reference.\n```diff\n- old code\n```\nUse `--host`.'), 'A reference.\n\nUse .');
+  assert.deepEqual(copyViolations(markdownCopy('Modes:\n- Ask about code.\n- Review edits.')), []);
+});
+
+test("public copy and all alternate UI strings avoid sentence dashes", async () => {
+  for (const path of routes) {
+    assert.deepEqual(copyViolations(pageTitle(path)), [], `Title: ${path}`);
+    assert.deepEqual(copyViolations(pageDescription(path)), [], `Description: ${path}`);
+  }
+  for (const p of projects) {
+    for (const field of ["title", "summary", "intro", "detail", "interface"]) {
+      assert.deepEqual(copyViolations(p[field]), [], `${p.id}.${field}`);
+    }
+    const docs = await readFile(`src/docs/${p.id}.md`, "utf8");
+    assert.deepEqual(copyViolations(markdownCopy(docs)), [], `Documentation: ${p.id}`);
+  }
+  // This also covers alternate suites, themes, view captions and button states
+  // that are not present in the deterministic initial pre-render.
+  for (const dir of ["src", "src/components"]) {
+    for (const file of await readdir(dir)) {
+      if (!/\.(jsx|js)$/.test(file)) continue;
+      const source = await readFile(`${dir}/${file}`, "utf8");
+      assert.doesNotMatch(source, /[\u2013\u2014]/, `${dir}/${file}`);
+      const textNodes = [...source.matchAll(/>([^<>{}\n]+)</g)].map((match) => match[1]).join(" ");
+      assert.deepEqual(copyViolations(textNodes), [], `${dir}/${file} text`);
+    }
+  }
+});
+
+test("alternate showcase views and detailed screenshots have both image sizes", async () => {
+  const names = ["neutron-foundry-dark", "neutron-foundry-light", "neutron-workspace-atmosphere-dark", "neutron-workspace-atmosphere-light", "neutron-local-models", "neutron-atmosphere-chat", "model-picker-grouped", "native-diff-review", "agent-permission-carousel", "foundry-restricted-mode"];
+  for (const name of names) {
+    for (const size of [960, 1800]) assert.ok((await stat(`public/foundry/${name}-${size}.png`)).size > 0);
+  }
+});
+
+test("editorial styles cover the new figures and do not override the base hero", async () => {
+  const css = await readFile("src/editorial.css", "utf8");
+  for (const selector of [".teaser-layout", ".architecture-figure", ".expert-matrix", ".dataset-ledger", ".page-sections", ".section-wide"]) {
+    assert.ok(css.includes(selector), `Missing ${selector}`);
+  }
+  assert.doesNotMatch(css, /\.hero\s+h1|\.lab-thesis|\.thesis-grid|\.foundry-seal/);
+  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /@media \(forced-colors: active\)/);
+});
+
+
+test("small text palette pairs meet WCAG AA contrast", async () => {
+  const css = await readFile("src/style.css", "utf8");
+  const token = (name) => css.match(new RegExp(`--${name}: (#[\\da-f]{6})`))[1];
+  const luminance = (hex) => {
+    const channels = hex.slice(1).match(/../g).map((value) => parseInt(value, 16) / 255)
+      .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  for (const [foreground, background] of [[token("ink"), token("paper")], [token("muted"), token("paper")], [token("link"), token("paper")], [token("ink"), "#efa07a"], ["#c2d5da", "#202a34"], ["#3f5963", "#e8eeeb"]]) {
+    const levels = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    assert.ok((levels[0] + 0.05) / (levels[1] + 0.05) >= 4.5, `${foreground} on ${background}`);
   }
 });

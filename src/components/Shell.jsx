@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { nav } from "../content";
 export function Arrow({ dir = "right" }) {
   return (
@@ -44,19 +44,39 @@ export function Brand() {
 }
 export function Header({ path }) {
   const [open, set] = useState(false);
+  const [enhanced, setEnhanced] = useState(false);
+  const toggle = useRef(null);
+  useEffect(() => setEnhanced(true), []);
   useEffect(() => {
     function key(e) {
-      if (e.key === "Escape") set(false);
+      if (e.key === "Escape" && open) {
+        set(false);
+        toggle.current?.focus();
+      }
     }
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const close = () => {
+      set(false);
+      if (!desktop.matches && document.activeElement?.closest("#primary-nav")) {
+        toggle.current?.focus();
+      } else if (desktop.matches && document.activeElement === toggle.current) {
+        (document.querySelector("#primary-nav a[aria-current]") || document.querySelector("#primary-nav a"))?.focus();
+      }
+    };
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, []);
+    desktop.addEventListener("change", close);
+    return () => {
+      window.removeEventListener("keydown", key);
+      desktop.removeEventListener("change", close);
+    };
+  }, [open]);
   return (
     <header>
-      <div className="wrap head">
+      <div className="wrap head" data-enhanced={enhanced ? "true" : undefined}>
         <Brand />
         <button
           className="menu-toggle"
+          ref={toggle}
           aria-expanded={open}
           aria-controls="primary-nav"
           onClick={() => set(!open)}
@@ -72,7 +92,7 @@ export function Header({ path }) {
             <a
               key={url}
               href={url}
-              aria-current={path.startsWith(url) ? "page" : undefined}
+              aria-current={path === url ? "page" : path.startsWith(url + "/") ? "location" : undefined}
             >
               {label}
             </a>
@@ -94,8 +114,8 @@ export function Footer() {
     <footer>
       <div className="wrap foot">
         <Brand />
-        <span className="mono">Independent AI research & engineering</span>
-        <a className="footer-models" href="https://huggingface.co/neutronai-code">Model hub ↗</a>
+        <span>Independent AI research & engineering</span>
+        <a href="https://huggingface.co/neutronai-code">Model hub ↗</a>
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>
