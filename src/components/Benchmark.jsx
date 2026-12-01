@@ -17,7 +17,7 @@ export default function Benchmark({ id, title, rows, metrics, methodology, child
         </label>
       </figcaption>
       <p className="chart-status mono" aria-live="polite">
-        {selected[1]} · n = {selected[2]} · higher is better
+        {selected[1]}, n = {selected[2]}. Higher is better.
       </p>
       <div className="chart-axis mono" aria-hidden="true">
         <span>0%</span><span>50%</span><span>100%</span>
@@ -42,12 +42,12 @@ export default function Benchmark({ id, title, rows, metrics, methodology, child
         </tbody>
       </table>
       <div className="methodology">
-        <h3 className="mono">Protocol / {id}</h3>
+        <h3>Evaluation protocol</h3>
         <p>{methodology}</p>
         {children}
       </div>
       <details className="data-table">
-        <summary>All reported measures · data table</summary>
+        <summary>View all reported measures</summary>
         <div className="table-scroll" tabIndex="0" role="region" aria-label={`${title} complete data`}>
           <table>
             <thead>

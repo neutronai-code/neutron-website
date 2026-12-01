@@ -14,6 +14,17 @@ test("stable project routes and useful page metadata", () => {
   assert.equal(hf(modelIds.quark), "https://huggingface.co/neutronai-code/Quark-12B-A2.5B-v0.8-nes");
 });
 
+test("public records and metadata avoid editorial dash punctuation", () => {
+  const copy = [
+    ...projects.flatMap((project) => Object.values(project)),
+    ...routes.flatMap((path) => [pageTitle(path), pageDescription(path)]),
+  ];
+  for (const text of copy) {
+    assert.doesNotMatch(text, /[—–]/, `Editorial dash in: ${text}`);
+    assert.doesNotMatch(text, /\s+-\s+/, `Spaced hyphen in: ${text}`);
+  }
+});
+
 test("benchmark measures have explicit denominators and valid percentages", () => {
   for (const [rows, metrics] of [[fim,fimMetrics], [nes,nesMetrics], [hadronHeldout,hadronMetrics], [hadronIntegration,hadronMetrics]]) {
     assert.equal(new Set(rows.map((row) => row.name)).size, rows.length);
