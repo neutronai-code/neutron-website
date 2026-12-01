@@ -1,0 +1,36 @@
+{
+  "name": "neutronai-website",
+  "version": "1.0.0",
+  "description": "Independent AI research and engineering at NeutronAI.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build && node scripts/prerender.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "figures": "node scripts/figures.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neutronai-code/neutron-website.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/neutronai-code/neutron-website/issues"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "marked": "^18.4.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
