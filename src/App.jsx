@@ -1,8 +1,5 @@
 import React, { useState } from "react";
-const articles = import.meta.glob("./docs/*.md", {
-  eager: true,
-  import: "default",
-});
+const articles = import.meta.glob("./docs/*.md", { eager: true, import: "default" });
 import { projects, site } from "./content";
 import { Header, Footer, Arrow, Label } from "./components/Shell";
 import Diagram from "./components/Diagram";
@@ -11,244 +8,120 @@ import ModelPage from "./components/ModelPage";
 import ResearchPage from "./components/ResearchPage";
 import FoundryPage, { FoundryTeaser } from "./components/FoundryPage";
 import { TextLink } from "./components/Editorial";
+import SystemMap from "./components/SystemMap";
 
-function Card({ p }) {
-  return (
-    <a className="project" href={p.path}>
-      <Diagram p={p} />
-      <div className="card-meta mono">{p.type}</div>
-      <div className="card-title">
-        <h3>{p.title}</h3>
-        <Arrow dir="up" />
-      </div>
-      <p>{p.summary}</p>
-    </a>
-  );
-}
 function ProjectIndex() {
   const [area, setArea] = useState("All areas");
+  const visible = projects.filter((p) => area === "All areas" || p.type === area);
   return (
     <section className="index wrap" id="projects">
-      <Label>Lab directory</Label>
       <div className="section-head">
-        <h2>
-          Project index
-          <span className="counter">
-            / {String(projects.length).padStart(2, "0")}
-          </span>
-        </h2>
-        <div className="filter">
-          <span aria-hidden="true">☷</span>
-          <select
-            aria-label="Filter project index by area"
-            value={area}
-            onChange={(e) => setArea(e.target.value)}
-          >
-            {["All areas", ...new Set(projects.map((p) => p.type))].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
+        <div><Label>Project directory</Label><h2>Current work</h2></div>
+        <label className="filter">Area
+          <select aria-label="Filter project index by area" value={area} onChange={(e) => setArea(e.target.value)}>
+            {["All areas", ...new Set(projects.map((p) => p.type))].map((x) => <option key={x}>{x}</option>)}
           </select>
-        </div>
+        </label>
       </div>
-      <div className="cards">
-        {projects
-          .filter((p) => area === "All areas" || p.type === area)
-          .map((p) => (
-            <Card p={p} key={p.id} />
-          ))}
+      <div className="project-ledger" aria-live="polite">
+        {visible.map((p) => <a className="project" href={p.path} key={p.id}>
+          <div className="project-copy"><span className="project-type">{p.type}</span><h3>{p.title}</h3><p>{p.summary}</p><span className="project-fact">{p.fact}</span></div>
+          <Diagram p={p} />
+          <span className="project-open" aria-hidden="true"><Arrow /></span>
+        </a>)}
       </div>
     </section>
   );
 }
+
 function Home() {
   return (
     <>
       <section className="hero">
         <div className="wrap hero-body">
           <div className="hero-copy">
-            <Label>Independent AI research lab</Label>
-            <h1>
-              Code is the
-              <br />
-              proving ground<span>.</span>
-            </h1>
-            <p>{site.description}</p>
-            <div className="actions">
-              <a className="btn primary" href="#projects">
-                Explore projects <Arrow dir="down" />
-              </a>
-              <a className="text-link" href="/about">
-                About the lab <Arrow />
-              </a>
-            </div>
+            <Label>Independent coding model research</Label>
+            <h1>Open models for the work of writing software.</h1>
+            <p>NeutronAI develops Quark for editor completion, Hadron for code reasoning, and the systems used to train and evaluate them. Neutron Foundry brings these models into a desktop workbench with native review controls.</p>
+            <div className="actions"><a className="btn primary" href="#projects">Browse the projects<Arrow dir="down" /></a><TextLink href="/docs">Read the technical references</TextLink></div>
           </div>
           <Field />
-          <span className="cross tl" />
-          <span className="cross tr" />
-          <span className="cross bl" />
-          <span className="cross br" />
+        </div>
+        <div className="wrap hero-register">
+          <span>Quark 12B<span>2.5B active parameters</span></span>
+          <span>Execution based evaluation<span>600 repository FIM tasks</span></span>
+          <span>Foundry desktop<span>Local models and configured providers</span></span>
         </div>
       </section>
-      <section className="wrap lab-thesis">
-        <Label>One connected research program</Label>
-        <h2>Models learn from execution.<br />Tools bring the learning home.</h2>
-        <div className="thesis-grid">
-          <div><span className="mono">01 / Specialize</span><h3>Models with a job to do.</h3><p>Quark completes and rewrites code. Hadron reasons, synthesizes and patches. We adapt open-weight foundations to the distinct demands of editors and agents.</p><TextLink href="/models">Explore the models</TextLink></div>
-          <div><span className="mono">02 / Verify</span><h3>Feedback that can be run.</h3><p>Repository tests, held-out tasks and executable rewards connect data quality to behavior. We report regressions and limits alongside the useful results.</p><TextLink href="/research">Inside the research</TextLink></div>
-          <div><span className="mono">03 / Build</span><h3>A place to put it to work.</h3><p>Foundry connects local inference and multi-provider agents to the native workbench, with permission controls, isolated worktrees and code review.</p><TextLink href="/ide">Meet Foundry</TextLink></div>
-        </div>
+      <section className="wrap research-program">
+        <div className="program-intro"><Label>Research and products</Label><h2>One engineering system, from source data to editor review.</h2><p>The projects share concrete interfaces. Test harnesses validate training tasks and model outputs. Model checkpoints are published with their evaluation records. Foundry connects compatible checkpoints to completion, chat, and agent sessions.</p><TextLink href="/research">Read the research methodology</TextLink></div>
+        <SystemMap />
       </section>
       <ProjectIndex />
       <FoundryTeaser />
     </>
   );
 }
+
 function Breadcrumb({ name, parent }) {
-  return (
-    <div className="crumb mono">
-      <a href="/">Lab</a> /{" "}
-      {parent && (
-        <>
-          <a href="/models">Models</a> /{" "}
-        </>
-      )}
-      {name}
-    </div>
-  );
+  return <div className="crumb"><a href="/">NeutronAI</a><span aria-hidden="true">/</span>{parent && <><a href="/models">Models</a><span aria-hidden="true">/</span></>}{name}</div>;
 }
+
 function Models() {
+  const models = projects.filter((p) => p.type === "Language model");
   return (
-    <section className="wrap inner">
+    <section className="wrap inner models-page">
       <Breadcrumb name="Models" />
-      <Label>Research directory / Models</Label>
-      <h1>
-        Language models<span>.</span>
-      </h1>
-      <p className="lede">
-        Two model families, two kinds of work. Quark brings sparse completion to the cursor; Hadron explores reasoning, synthesis and repository patching. Both build on existing open-weight foundations—not pretraining from scratch.
-      </p>
-      <div className="cards model-cards">
-        {projects
-          .filter((p) => p.type === "Language model")
-          .map((p) => (
-            <Card key={p.id} p={p} />
-          ))}
+      <div className="directory-heading"><div><Label>Model directory</Label><h1>Two families, built for different editing tasks.</h1></div><p className="lede">Quark predicts code at the cursor and rewrites a region after recent edits. Hadron reasons through synthesis tasks and can emit structured patches. Both adapt existing open weight foundations rather than starting pretraining from zero.</p></div>
+      <div className="model-records">
+        {models.map((p) => <article className={`model-record ${p.id}`} key={p.id}>
+          <Diagram p={p} />
+          <div className="model-record-copy"><span className="project-type">{p.role}</span><h2>{p.title}</h2><p>{p.summary}</p><dl><div><dt>Architecture</dt><dd>{p.fact}</dd></div><div><dt>Output</dt><dd>{p.output}</dd></div><div><dt>{p.id === "quark" ? "Repository FIM" : "Held out synthesis"}</dt><dd>{p.id === "quark" ? "60.7% across 600 holes" : "79.0% pass@1 across 236 tasks"}</dd></div></dl><TextLink href={p.path}>Model details and evaluations</TextLink></div>
+        </article>)}
       </div>
-      <div className="model-directory-note prose">
-        <Label>Choose the right interface</Label>
-        <h2>Specialization is the point.</h2>
-        <p>Use Quark’s completion endpoint for FIM and region rewrites. Use Hadron’s chat template for synthesis and structured patches. The current 12B models activate 2.5B parameters per token, but still carry 12B parameters of weights; runtime memory and latency depend on quantization, hardware and context.</p>
-        <p>Quark v0.8-nes is the recommended editor release. Hadron SFT2 is the viable reasoning research checkpoint; RL1 is an unbenchmarked experiment. Foundry’s local chat profile is a separate 4B integration artifact, not the model behind the SFT2 results.</p>
-        <div className="actions"><TextLink href="https://huggingface.co/neutronai-code">Public model repositories ↗</TextLink><TextLink href="/research">How we evaluate</TextLink></div>
-      </div>
+      <section className="model-selection">
+        <div><Label>Selecting a checkpoint</Label><h2>Match the interface to the task.</h2><p>Use Quark through a completion endpoint with its documented token order. Use Hadron with its supplied chat template. A smaller active parameter count does not remove the memory required by the full weights.</p><TextLink href="https://huggingface.co/neutronai-code">Browse public model repositories</TextLink></div>
+        <div className="table-scroll" tabIndex="0" role="region" aria-label="Recommended model comparison"><table className="model-comparison"><thead><tr><th scope="col">Deployment need</th><th scope="col">Checkpoint</th><th scope="col">Runtime notes</th></tr></thead><tbody>
+          <tr><th scope="row">Local editor completion and next edits</th><td>Quark v0.8-nes Q4_K_M</td><td>8.07 GB weights. Allow additional runtime and context memory.</td></tr>
+          <tr><th scope="row">Lightweight FIM completion</th><td>Quark 1.5B v0.5</td><td>Dense 1.5B model. No next edit training.</td></tr>
+          <tr><th scope="row">Reasoning and synthesis research</th><td>Hadron SFT2 BF16</td><td>Approximately 24 GB weights. Evaluated revision 08fc6fb.</td></tr>
+          <tr><th scope="row">Reinforcement learning experiments</th><td>Hadron RL1 adapter</td><td>Early bring up checkpoint. No benchmark result.</td></tr>
+        </tbody></table></div>
+      </section>
+      <aside className="model-caveat"><strong>Keep Foundry runtime profiles separate from research results.</strong><p>Foundry's managed local chat profile uses a 4B integration artifact. It is not the model behind the Hadron SFT2 evaluations. Quark's older Fast profile is also distinct from the current 12B completion release.</p></aside>
     </section>
   );
 }
+
 function Docs() {
   return (
-    <article className="wrap inner">
+    <article className="wrap inner docs-page">
       <Breadcrumb name="Documentation" />
-      <Label>Lab reference</Label>
-      <h1>
-        Documentation<span>.</span>
-      </h1>
-      <p className="lede">
-        Practical references for model inference, execution-verified training and the Foundry workbench. Start with a task, then choose the right runtime and checkpoint.
-      </p>
+      <div className="docs-heading"><Label>Technical reference</Label><h1>Documentation</h1><p className="lede">Inference commands, prompt contracts, evaluation conditions, and desktop setup for each NeutronAI project.</p></div>
       <div className="docs-layout">
-        <aside>
-          <h3 className="mono">On this page</h3>
-          {projects.map((p) => (
-            <a href={"#" + p.id} key={p.id}>
-              {p.no} / {p.title}
-            </a>
-          ))}
-        </aside>
-        <div>
-          {projects.map((p) => (
-            <section className="doc-entry" id={p.id} key={p.id}>
-              <Label>{p.type}</Label>
-              <h2>{p.title}</h2>
-              <div
-                className="prose"
-                dangerouslySetInnerHTML={{
-                  __html: articles[`./docs/${p.id}.md`],
-                }}
-              />
-              <a className="text-link" href={p.path}>
-                Project overview <Arrow />
-              </a>
-            </section>
-          ))}
-        </div>
+        <aside><h2>References</h2>{projects.map((p) => <a href={"#" + p.id} key={p.id}><span>{p.title}</span><span>{p.type}</span></a>)}</aside>
+        <div>{projects.map((p) => <section className="doc-entry" id={p.id} key={p.id}><header><span>{p.type}</span><h2>{p.title}</h2></header><div className="prose" dangerouslySetInnerHTML={{ __html: articles[`./docs/${p.id}.md`] }} /><TextLink href={p.path}>Project overview</TextLink></section>)}</div>
       </div>
     </article>
   );
 }
+
 function About() {
   return (
-    <article className="wrap inner">
+    <article className="wrap inner about-page">
       <Breadcrumb name="About" />
-      <div className="about-top">
-        <Label>Lab profile</Label>
-        <h1>
-          About NeutronAI<span>.</span>
-        </h1>
-        <p className="lede">{site.description}</p>
+      <div className="about-top"><Label>Lab profile</Label><h1>Research with an executable result.</h1><p className="lede">NeutronAI is an independent lab working on coding models and the infrastructure around them. The work covers dataset verification, model adaptation, local inference, and developer interfaces.</p></div>
+      <div className="about-grid">
+        <section className="about-account"><h2>What the lab develops</h2><p>Quark and Hadron adapt open weight foundations for specific software tasks. Quark fills missing code and predicts subsequent edits. Hadron generates reasoning, runnable code, and structured repository patches. Their published evaluations use task specific protocols and include comparisons with the base models.</p><p>The training program builds tasks whose expected behavior can be checked by a compiler or test suite. Repository tests also determine whether mined completion examples are useful. Reinforcement learning uses these outcomes as rewards, with separate holdouts for evaluation.</p><p>Neutron Foundry applies this research in a desktop environment. It supports local model inference, optional OpenCode providers, explicit tool permissions, isolated worktrees, and native diff review.</p></section>
+        <aside className="about-practice"><h2>Publication practice</h2><dl><div><dt>Artifacts</dt><dd>Public model repositories with checkpoint identities and configurations.</dd></div><div><dt>Evidence</dt><dd>Evaluation denominators, decoding conditions, base comparisons, and regressions.</dd></div><div><dt>Limits</dt><dd>Unbenchmarked experiments are identified as such. Active parameter ratios are not reported as measured speed gains.</dd></div><div><dt>Foundations</dt><dd>Current models build on work from JetBrains Mellum and Qwen. Foundry builds on Code-OSS.</dd></div></dl></aside>
       </div>
-      <div className="notes">
-        <section>
-          <span className="mono">§ 01</span>
-          <h2>The project</h2>
-          <p>
-            NeutronAI is an independent, open coding-model research lab. We specialize in supervised adaptation and execution-verified reinforcement learning for software engineering: small active footprints, useful editor ergonomics and answers that can be tested. Our models build on the work of the open-weight community, including JetBrains Mellum and Qwen.
-          </p>
-        </section>
-        <section>
-          <span className="mono">§ 02</span>
-          <h2>Areas of work</h2>
-          <div className="about-links">
-            {projects.map((p) => (
-              <a href={p.path} key={p.id}>
-                {p.title} <Arrow />
-              </a>
-            ))}
-          </div>
-        </section>
-      </div>
+      <section className="about-projects"><div><Label>Project map</Label><h2>Four parts of the same research program.</h2></div><div>{projects.map((p) => <a href={p.path} key={p.id}><span>{p.title}</span><span>{p.role}</span><Arrow /></a>)}</div></section>
     </article>
   );
 }
+
 export default function App({ path }) {
-  let p = projects.find((p) => p.path === path);
-  let page =
-    path === "/" ? (
-      <Home />
-    ) : p ? (
-      p.id === "ide" ? <FoundryPage /> : p.id === "training" ? <ResearchPage p={p} /> : <ModelPage p={p} />
-    ) : path === "/models" ? (
-      <Models />
-    ) : path === "/docs" ? (
-      <Docs />
-    ) : path === "/about" ? (
-      <About />
-    ) : (
-      <section className="wrap inner">
-        <Label>404</Label>
-        <h1>Page not found.</h1>
-        <a href="/" className="text-link">
-          Return to the lab <Arrow />
-        </a>
-      </section>
-    );
-  return (
-    <div id="top">
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-      <Header path={path} />
-      <main id="main">{page}</main>
-      <Footer />
-    </div>
-  );
+  const p = projects.find((p) => p.path === path);
+  const page = path === "/" ? <Home /> : p ? (p.id === "ide" ? <FoundryPage /> : p.id === "training" ? <ResearchPage p={p} /> : <ModelPage p={p} />) : path === "/models" ? <Models /> : path === "/docs" ? <Docs /> : path === "/about" ? <About /> : <section className="wrap inner not-found"><Label>Error 404</Label><h1>Page not found.</h1><p>The requested address does not match a published page.</p><a href="/" className="text-link">Return to NeutronAI<Arrow /></a></section>;
+  return <div id="top"><a className="skip" href="#main">Skip to content</a><Header path={path} /><main id="main">{page}</main><Footer /></div>;
 }

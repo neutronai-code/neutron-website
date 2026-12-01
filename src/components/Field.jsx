@@ -97,9 +97,7 @@ export default function Field() {
   return (
     <figure className="field">
       <div className="plot">
-        <span className="plot-code mono">
-          FIG. 001 <i /> GENERATIVE STUDY
-        </span>
+        <span className="plot-code">Sparse field study</span>
         <span className="axis axis-x">x</span>
         <span className="axis axis-y">y</span>
         <img
@@ -110,13 +108,11 @@ export default function Field() {
         <canvas
           ref={canvas}
           role="img"
-          aria-label="A tilted toroidal field of charcoal and vermilion particles"
+          aria-label="An animated toroidal field of charcoal and orange particles. The illustration is procedural and does not represent benchmark data."
         />
       </div>
       <figcaption>
-        <span>
-          <b className="signal" /> PARTICLE FIELD <em>/</em> 001
-        </span>
+        <span><b className="signal" />A procedural toroidal point field</span>
         <button
           onClick={() => setPlaying(!playing)}
           aria-label={playing ? "Pause particle field" : "Play particle field"}
