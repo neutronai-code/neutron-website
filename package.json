@@ -7,7 +7,9 @@
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "figures": "node scripts/figures.mjs",
-    "test": "node scripts/check.mjs"
+    "screenshots": "node scripts/foundry-assets.mjs",
+    "test:unit": "node --test scripts/content.test.mjs",
+    "test": "npm run test:unit && node scripts/check.mjs"
   },
   "repository": {
     "type": "git",

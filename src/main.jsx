@@ -5,6 +5,7 @@ import { pageTitle } from "./content";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./fonts.css";
 import "./style.css";
+import "./editorial.css";
 
 const path =
   location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "") || "/";

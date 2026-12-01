@@ -95,6 +95,7 @@ export function Footer() {
       <div className="wrap foot">
         <Brand />
         <span className="mono">Independent AI research & engineering</span>
+        <a className="footer-models" href="https://huggingface.co/neutronai-code">Model hub ↗</a>
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>
