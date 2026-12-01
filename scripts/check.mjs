@@ -1,7 +1,7 @@
 // Run against the production output. Check the actual generated HTML instead
 // of testing a second, hand-written routing table.
 import assert from "node:assert/strict";
-import { readFile, access } from "node:fs/promises";
+import { readFile, access, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { routes, pageTitle } from "../src/content.js";
 const html = new Map();
@@ -19,6 +19,17 @@ for (const path of routes) {
     1,
     `Missing main heading on ${path}`,
   );
+  assert.equal([...source.matchAll(/<main\b/g)].length, 1, `Main landmark on ${path}`);
+  const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, `Duplicate IDs on ${path}`);
+  assert.match(source, /<meta\s+name="description"\s+content="[^"]{40,}"/, `Missing description on ${path}`);
+  assert.ok(!source.includes("context/assets") && !source.includes("CONTEXT.md"), `Raw context referenced on ${path}`);
+  for (const [, attrs] of source.matchAll(/<img\b([^>]*)>/g)) {
+    assert.match(attrs, /\balt="[^"]*"/, `Missing image alternative on ${path}`);
+  }
+  for (const [, set] of source.matchAll(/\bsrcSet="([^"]+)"/gi)) {
+    for (const candidate of set.split(",")) await access(join("dist", candidate.trim().split(/\s+/)[0]));
+  }
   html.set(path, source);
 }
 let count = 0;
@@ -38,6 +49,29 @@ for (const [path, source] of html) {
     count++;
   }
 }
-console.log(
-  `Verified ${routes.length} pre-rendered pages and ${count} local references.`,
-);
+
+// Scan output, not just imports: a future accidental public/context copy or
+// bundled briefing must fail verification as well.
+async function inspectOutput(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    assert.ok(!/CONTEXT\.md$|^context$/i.test(entry.name), `Private context in output: ${path}`);
+    if (entry.isDirectory()) await inspectOutput(path);
+    else if (/\.(js|html|css|json|md)$/.test(path)) {
+      const source = await readFile(path, "utf8");
+      assert.ok(!source.includes("Authoritative technical briefing document") && !source.includes("Complete architectural and visual design specification"), `Raw briefing bundled in ${path}`);
+    }
+  }
+}
+await inspectOutput("dist");
+assert.match(html.get("/models/quark"), /Do-nothing baseline/);
+assert.match(html.get("/models/quark"), /5\.9× speedup/);
+assert.match(html.get("/models/hadron"), /p = 1\.000/);
+assert.match(html.get("/models/hadron"), /rejected pilot/);
+assert.match(html.get("/ide"), /aria-pressed="true"/);
+assert.match(html.get("/ide"), /Inactive upstream prototypes/);
+assert.match(html.get("/ide"), /not the evaluated Mellum2\.1 SFT2/);
+assert.match(html.get("/research"), /single-tenant/);
+const notFound = await readFile("dist/404.html", "utf8");
+assert.match(notFound, /Page not found/);
+console.log(`Verified ${routes.length} pre-rendered pages, ${count} local references, accessibility structure and public-bundle boundaries.`);
