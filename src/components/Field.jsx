@@ -97,11 +97,7 @@ export default function Field() {
   return (
     <figure className="field">
       <div className="plot">
-        <span className="plot-code mono">
-          FIG. 001 <i /> GENERATIVE STUDY
-        </span>
-        <span className="axis axis-x">x</span>
-        <span className="axis axis-y">y</span>
+        <span className="plot-code">Toroidal particle study</span>
         <img
           className="field-poster"
           src="/figures/particle-field.webp"
@@ -115,7 +111,7 @@ export default function Field() {
       </div>
       <figcaption>
         <span>
-          <b className="signal" /> PARTICLE FIELD <em>/</em> 001
+          Procedural field. Not a model visualization.
         </span>
         <button
           onClick={() => setPlaying(!playing)}

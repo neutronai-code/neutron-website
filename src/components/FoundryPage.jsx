@@ -36,15 +36,17 @@ function InterfaceShowcase() {
   </div>;
 }
 export function FoundryTeaser() {
-  return <section className="wrap foundry-teaser">
-    <div><Label>From the lab to your editor</Label><h2>A workbench for<br />local intelligence.</h2><p>Meet Neutron Foundry. Quark at the cursor, Hadron in the conversation, and OpenCode agents in a native, reviewable workflow.</p><TextLink href="/ide">Explore Neutron Foundry</TextLink></div>
-    <a href="/ide" className="teaser-image"><img src="/foundry/neutron-foundry-dark-960.png" width="1500" height="1000" loading="lazy" alt="Neutron Foundry desktop workbench in Foundry Dark" /></a>
+  return <section className="foundry-teaser">
+    <div className="wrap teaser-layout">
+      <a href="/ide" className="teaser-image"><img src="/foundry/neutron-foundry-dark-960.png" width="1500" height="1000" loading="lazy" alt="Neutron Foundry desktop workbench with code and agent chat in Foundry Dark" /></a>
+      <div><Label>The desktop workbench</Label><h2>Neutron Foundry</h2><p>Run Quark completions and local Hadron chat in the editor. Connect OpenCode agents when you need them, then inspect proposed changes in native diff review.</p><TextLink href="/ide">Inside the IDE</TextLink><p className="teaser-note">Built on Code-OSS. Local model runtimes use loopback; external providers require configuration.</p></div>
+    </div>
   </section>;
 }
 export default function FoundryPage() {
   return <article className="wrap inner foundry-page">
-    <div className="crumb mono"><a href="/">Lab</a> / Neutron Foundry</div>
-    <div className="foundry-heading"><div><Label>Neutron Foundry / Desktop IDE</Label><h1>Make room<br />for the work<span>.</span></h1><p className="lede">Local intelligence. Native tools. Deliberate control. A Code-OSS workbench built around how you actually write, investigate and review code.</p><div className="actions"><a className="btn primary" href="#showcase">Explore the interface ↓</a><TextLink href="#getting-started">Setup & availability</TextLink></div></div><div className="foundry-seal"><img src="/foundry/neutron.svg" width="128" height="128" alt="Official Neutron Foundry atom mark" /><span>Neutron<br /><strong>Foundry</strong></span><p className="mono">A native place to think & build</p></div></div>
+    <nav className="crumb" aria-label="Breadcrumb"><a href="/">Lab</a><span aria-hidden="true">/</span><span aria-current="page">Neutron Foundry</span></nav>
+    <div className="foundry-heading"><div><Label>Desktop IDE</Label><h1>Neutron Foundry</h1><div className="foundry-identity"><img src="/foundry/neutron.svg" width="36" height="36" alt="Official Neutron Foundry atom mark" /><span>Built on Code-OSS</span></div></div><div><p className="lede">Local coding models and agent sessions in a native editor. Run completions with Quark, investigate code with Hadron, and review changes before accepting them.</p><div className="actions"><a className="btn primary" href="#showcase">View the interface ↓</a><TextLink href="#getting-started">Setup & availability</TextLink></div></div></div>
     <div id="showcase"><InterfaceShowcase /></div>
     <div className="product-principles"><span>Local-first inference</span><span>Native Monaco review</span><span>OpenCode integration</span><span>No Microsoft telemetry</span></div>
     <Section no="01" id="local" title="Two models. Different rhythms." intro="Fast, focused completion when you’re typing. Deliberate assistance when you need to think a problem through.">

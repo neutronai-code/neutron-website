@@ -103,9 +103,6 @@ export function Footer() {
 }
 export function Label({ children }) {
   return (
-    <div className="eyebrow">
-      <i />
-      {children}
-    </div>
+    <div className="eyebrow">{children}</div>
   );
 }

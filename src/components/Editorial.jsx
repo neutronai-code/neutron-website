@@ -5,15 +5,15 @@ import Diagram from "./Diagram";
 export function PageIntro({ p, children }) {
   return (
     <>
-      <div className="crumb mono">
-        <a href="/">Lab</a> /{" "}
-        {p.type === "Language model" && <><a href="/models">Models</a> / </>}
-        {p.title}
-      </div>
+      <nav className="crumb" aria-label="Breadcrumb">
+        <a href="/">Lab</a><span aria-hidden="true">/</span>
+        {p.type === "Language model" && <><a href="/models">Models</a><span aria-hidden="true">/</span></>}
+        <span aria-current="page">{p.title}</span>
+      </nav>
       <div className="detail-top">
         <div>
-          <Label>{p.type} / {p.no}</Label>
-          <h1>{p.title}<span>.</span></h1>
+          <Label>{p.detail}</Label>
+          <h1>{p.title}</h1>
           <p className="lede">{p.intro}</p>
           {children}
         </div>
@@ -23,12 +23,11 @@ export function PageIntro({ p, children }) {
   );
 }
 
-export function Section({ id, no, title, intro, children }) {
+export function Section({ id, title, intro, children, wide = false }) {
   return (
-    <section className="editorial-section" id={id}>
+    <section className={`editorial-section${wide ? " section-wide" : ""}`} id={id} aria-labelledby={`${id}-heading`}>
       <div className="section-intro">
-        <Label>Field notes / {no}</Label>
-        <h2>{title}</h2>
+        <h2 id={`${id}-heading`}>{title}</h2>
         {intro && <p>{intro}</p>}
       </div>
       <div className="section-content">{children}</div>
