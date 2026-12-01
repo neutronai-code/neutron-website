@@ -28,7 +28,7 @@ function Variants({ quark }) {
     [modelIds.hadron,"Recommended research checkpoint · BF16","Mellum2.1-12B-A2.5B-Thinking lineage. Merged weights and adapter; approximately 24 GB. Evaluated revision 08fc6fb."],
     ["Hadron-Mellum2.1-12B-A2.5B-rl1","Experimental · adapter only","Early Dr.GRPO bring-up checkpoint. No benchmark yet; not a replacement for SFT2."],
   ];
-  return <div className="variant-list">{entries.map(([id,status,text]) => <div key={id}><span className="mono">{status}</span><h3><a href={hf(id)}>{id} ↗</a></h3><p>{text}</p></div>)}</div>;
+  return <div className="variant-list">{entries.map(([id,status,text]) => <div key={id}><span className="eyebrow">{status}</span><h3><a href={hf(id)}>{id} ↗</a></h3><p>{text}</p></div>)}</div>;
 }
 export default function ModelPage({ p }) {
   const quark = p.id === "quark";
